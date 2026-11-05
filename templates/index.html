@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HeatWave AI - India Heat Wave Predictor</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app">
+        <nav class="navbar">
+            <div class="nav-brand">
+                <span class="logo-icon">&#9728;</span>
+                <span class="logo-text">HeatWave AI</span>
+            </div>
+            <span class="nav-subtitle">India Heat Wave Prediction System</span>
+        </nav>
+
+        <main class="container">
+            <section class="hero">
+                <h1>Heat Wave Predictor</h1>
+                <p>Real-time heat wave forecasts for Indian cities. Check predicted temperatures, severity levels, and safety recommendations.</p>
+            </section>
+
+            <section class="controls">
+                <div class="control-group">
+                    <label for="city-select">Select City</label>
+                    <div class="select-wrapper">
+                        <select id="city-select">
+                            <option value="">-- Choose a city --</option>
+                            {% for city in cities %}
+                            <option value="{{ city }}">{{ city }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <button id="predict-btn" class="btn-primary" disabled>
+                    <span class="btn-icon">&#9728;</span>
+                    Predict Now
+                </button>
+            </section>
+
+            <section id="loading" class="loading hidden">
+                <div class="spinner"></div>
+                <p>Analysing weather patterns...</p>
+            </section>
+
+            <section id="result" class="result hidden">
+                <div class="result-header">
+                    <h2 id="city-name"></h2>
+                    <span id="result-date" class="date-badge"></span>
+                </div>
+                <div class="result-grid">
+                    <div class="temp-card primary-card">
+                        <div class="temp-value" id="predicted-temp"></div>
+                        <div class="temp-label">Predicted Temp</div>
+                    </div>
+                    <div class="temp-card secondary-card">
+                        <div class="temp-value" id="avg-temp"></div>
+                        <div class="temp-label">Avg Summer Temp</div>
+                    </div>
+                    <div class="temp-card secondary-card">
+                        <div class="temp-value" id="departure"></div>
+                        <div class="temp-label">Departure</div>
+                    </div>
+                    <div class="temp-card secondary-card">
+                        <div class="temp-value" id="humidity"></div>
+                        <div class="temp-label">Humidity</div>
+                    </div>
+                </div>
+
+                <div id="heatwave-banner" class="heatwave-banner hidden">
+                    <span class="banner-icon">&#9888;</span>
+                    <span id="severity-text"></span>
+                </div>
+                <div id="normal-banner" class="normal-banner hidden">
+                    <span class="banner-icon">&#9728;</span>
+                    <span>No heat wave conditions predicted</span>
+                </div>
+
+                <div class="confidence-bar">
+                    <div class="confidence-header">
+                        <span>Prediction Confidence</span>
+                        <span id="confidence-value"></span>
+                    </div>
+                    <div class="bar-track">
+                        <div id="confidence-fill" class="bar-fill"></div>
+                    </div>
+                </div>
+
+                <div class="recommendation-box" id="recommendation-box">
+                    <h3>&#9432; Recommendation</h3>
+                    <p id="recommendation-text"></p>
+                </div>
+
+                <div class="weekly-section">
+                    <h3>7-Day Forecast</h3>
+                    <div id="weekly-grid" class="weekly-grid"></div>
+                </div>
+            </section>
+
+            <section id="hotspots" class="hotspots hidden">
+                <h3>&#9889; Active Heat Wave Hotspots</h3>
+                <div id="hotspot-list" class="hotspot-list"></div>
+            </section>
+        </main>
+
+        <footer class="footer">
+            <p>HeatWave AI &mdash; Data-driven heat wave prediction for India. Not a substitute for official IMD warnings.</p>
+        </footer>
+    </div>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>
