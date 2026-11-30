@@ -12,7 +12,7 @@ def index():
 
 @app.route("/predict", methods=["POST"])
 def predict():
-    data = request.get_json()
+    data = request.get_json(silent=True) or {}
     city = data.get("city", "").strip()
     if city not in INDIAN_CITIES:
         return jsonify({"error": "City not found"}), 404
@@ -22,7 +22,7 @@ def predict():
 
 @app.route("/weekly", methods=["POST"])
 def weekly():
-    data = request.get_json()
+    data = request.get_json(silent=True) or {}
     city = data.get("city", "").strip()
     if city not in INDIAN_CITIES:
         return jsonify({"error": "City not found"}), 404

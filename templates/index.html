@@ -3,114 +3,212 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HeatWave AI - India Heat Wave Predictor</title>
+    <meta name="theme-color" content="#050505">
+    <title>HeatWave AI: India Heat Wave Forecast</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-    <div class="app">
-        <nav class="navbar">
-            <div class="nav-brand">
-                <span class="logo-icon">&#9728;</span>
-                <span class="logo-text">HeatWave AI</span>
-            </div>
-            <span class="nav-subtitle">India Heat Wave Prediction System</span>
+    <!-- Ambience: instrument surfaces, fixed, non-interactive -->
+    <div class="contours" aria-hidden="true"></div>
+    <div class="sweep" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
+
+    <div class="page">
+
+    <!--
+      Icon glyphs below: verbatim path data from Tabler Icons (MIT), tabler.io/icons.
+      Inlined because this project has no package manager; stroke-width standardized to 1.5.
+    -->
+    <nav class="nav-chrome" data-reveal aria-label="HeatWave AI">
+            <span class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" />
+                    <path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7" />
+                </svg>
+            </span>
+            <span class="brand-name">HeatWave AI</span>
+            <span class="brand-sub">India Heat Wave Forecast System</span>
+            <span class="nav-clock mono-label" id="ist-clock">IST</span>
         </nav>
 
         <main class="container">
-            <section class="hero">
-                <h1>Heat Wave Predictor</h1>
-                <p>Real-time heat wave forecasts for Indian cities. Check predicted temperatures, severity levels, and safety recommendations.</p>
-            </section>
+            <header class="hero">
+                <span class="eyebrow" data-reveal>20 Indian cities &middot; Updated daily</span>
+                <h1 data-reveal style="--d:70ms">Extreme heat,<br><span class="hero-accent">quantified.</span></h1>
+                <p class="hero-lead" data-reveal style="--d:140ms">
+                    Statistical daily outlooks for Indian cities: predicted temperatures,
+                    severity classification and safety guidance, computed deterministically
+                    once per day.
+                </p>
+            </header>
 
-            <section class="controls">
-                <div class="control-group">
-                    <label for="city-select">Select City</label>
-                    <div class="select-wrapper">
-                        <select id="city-select">
-                            <option value="">-- Choose a city --</option>
-                            {% for city in cities %}
-                            <option value="{{ city }}">{{ city }}</option>
-                            {% endfor %}
-                        </select>
+            <section class="controls" data-reveal style="--d:210ms" aria-label="Prediction controls">
+                <div class="field shell">
+                    <div class="core field-core">
+                        <label class="field-label" for="city-select">Select city</label>
+                        <div class="select-wrap">
+                            <select id="city-select" data-testid="city-select">
+                                <option value="" selected disabled>Choose a city</option>
+                                {% for city in cities %}
+                                <option value="{{ city }}">{{ city }}</option>
+                                {% endfor %}
+                            </select>
+                            <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M6 9l6 6l6 -6" />
+                            </svg>
+                        </div>
                     </div>
                 </div>
-                <button id="predict-btn" class="btn-primary" disabled>
-                    <span class="btn-icon">&#9728;</span>
-                    Predict Now
+
+                <button id="predict-btn" class="cta" disabled data-testid="predict-btn">
+                    <span class="cta-glyph" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" />
+                            <path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7" />
+                        </svg>
+                    </span>
+                    <span>Predict now</span>
+                    <span class="cta-arrow" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M17 7l-10 10" />
+                            <path d="M8 7l9 0l0 9" />
+                        </svg>
+                    </span>
                 </button>
             </section>
 
-            <section id="loading" class="loading hidden">
-                <div class="spinner"></div>
-                <p>Analysing weather patterns...</p>
+            <section id="loading" class="loading hidden" data-testid="loading" aria-live="polite">
+                <div class="spinner" aria-hidden="true"></div>
+                <p class="mono-label">Computing outlooks…</p>
             </section>
 
-            <section id="result" class="result hidden">
-                <div class="result-header">
-                    <h2 id="city-name"></h2>
-                    <span id="result-date" class="date-badge"></span>
-                </div>
-                <div class="result-grid">
-                    <div class="temp-card primary-card">
-                        <div class="temp-value" id="predicted-temp"></div>
-                        <div class="temp-label">Predicted Temp</div>
-                    </div>
-                    <div class="temp-card secondary-card">
-                        <div class="temp-value" id="avg-temp"></div>
-                        <div class="temp-label">Avg Summer Temp</div>
-                    </div>
-                    <div class="temp-card secondary-card">
-                        <div class="temp-value" id="departure"></div>
-                        <div class="temp-label">Departure</div>
-                    </div>
-                    <div class="temp-card secondary-card">
-                        <div class="temp-value" id="humidity"></div>
-                        <div class="temp-label">Humidity</div>
-                    </div>
+            <section id="error-box" class="alert shell hidden" role="alert" data-testid="error-box">
+                <p class="core alert-core"><span class="alert-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 9v4" />
+                        <path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0" />
+                        <path d="M12 16h.01" />
+                    </svg>
+                </span><span id="error-text" class="alert-copy"></span></p>
+            </section>
+
+            <section id="result" class="result hidden" aria-live="polite" data-testid="result">
+                <div class="result-head">
+                    <h2 id="city-name" data-reveal></h2>
+                    <span id="result-date" class="date-pill mono-label" data-reveal style="--d:80ms"></span>
                 </div>
 
-                <div id="heatwave-banner" class="heatwave-banner hidden">
-                    <span class="banner-icon">&#9888;</span>
-                    <span id="severity-text"></span>
-                </div>
-                <div id="normal-banner" class="normal-banner hidden">
-                    <span class="banner-icon">&#9728;</span>
-                    <span>No heat wave conditions predicted</span>
-                </div>
+                <div class="bento">
+                    <article class="card hero-temp shell" data-reveal style="--d:150ms">
+                        <div class="core temp-core">
+                            <span class="mono-label card-label">Predicted max</span>
+                            <div class="num hero-num"><span id="predicted-temp" class="num"></span></div>
+                            <span class="mono-label sub-label">forecast &middot; today</span>
+                            <div class="temp-gauge" role="img" aria-label="Predicted maximum placed on this city's temperature scale">
+                                <div class="temp-gauge-track"><span id="gauge-fill"></span><span id="gauge-mark"></span></div>
+                                <div class="temp-gauge-scale mono-label"><span id="gauge-low"></span><span id="gauge-mid"></span><span id="gauge-high"></span></div>
+                            </div>
+                        </div>
+                    </article>
 
-                <div class="confidence-bar">
-                    <div class="confidence-header">
-                        <span>Prediction Confidence</span>
-                        <span id="confidence-value"></span>
+                    <article class="card stat shell" data-reveal style="--d:210ms">
+                        <div class="core stat-core">
+                            <span class="mono-label card-label">Avg summer high</span>
+                            <div id="avg-temp" class="num stat-num"></div>
+                        </div>
+                    </article>
+
+                    <article class="card stat shell" data-reveal style="--d:270ms">
+                        <div class="core stat-core">
+                            <span class="mono-label card-label">Departure from normal</span>
+                            <div id="departure" class="num stat-num"></div>
+                        </div>
+                    </article>
+
+                    <article class="card stat shell" data-reveal style="--d:330ms">
+                        <div class="core stat-core">
+                            <span class="mono-label card-label">Humidity estimate</span>
+                            <div id="humidity" class="num stat-num"></div>
+                        </div>
+                    </article>
+
+                    <div id="heatwave-banner" class="banner banner-heat shell hidden" data-testid="heatwave-banner" data-reveal style="--d:390ms">
+                        <p class="core banner-core-heat">
+                            <span class="banner-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4" /><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0" /><path d="M12 16h.01" /></svg></span>
+                            <span id="severity-text"></span>
+                        </p>
                     </div>
-                    <div class="bar-track">
-                        <div id="confidence-fill" class="bar-fill"></div>
+
+                    <div id="normal-banner" class="banner banner-ok shell hidden" data-testid="normal-banner" data-reveal style="--d:390ms">
+                        <p class="core banner-core-ok">
+                            <span class="banner-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" /><path d="M9 12l2 2l4 -4" /></svg></span>
+                            <span>No heat wave conditions predicted</span>
+                        </p>
                     </div>
-                </div>
 
-                <div class="recommendation-box" id="recommendation-box">
-                    <h3>&#9432; Recommendation</h3>
-                    <p id="recommendation-text"></p>
-                </div>
+                    <div class="confidence shell" data-reveal style="--d:450ms">
+                        <div class="core confidence-core">
+                            <div class="confidence-head">
+                                <span class="mono-label">Prediction confidence</span>
+                                <span id="confidence-value" class="num conf-val"></span>
+                            </div>
+                            <div class="bar-track" role="img" aria-label="Confidence level">
+                                <div id="confidence-fill" class="bar-fill"></div>
+                            </div>
+                        </div>
+                    </div>
 
-                <div class="weekly-section">
-                    <h3>7-Day Forecast</h3>
-                    <div id="weekly-grid" class="weekly-grid"></div>
+                    <div class="rec shell" data-reveal style="--d:510ms">
+                        <div class="core rec-core">
+                            <h3 class="mono-label">
+                                <span class="rec-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /><path d="M12 9h.01" /><path d="M11 12h1v4h1" /></svg></span>
+                                Recommendation
+                            </h3>
+                            <p id="recommendation-text"></p>
+                        </div>
+                    </div>
+
+                    <div class="weekly shell wide" data-reveal style="--d:570ms">
+                        <div class="core weekly-core">
+                            <h3 class="mono-label">7-day outlook</h3>
+                            <div id="weekly-grid" class="weekly-grid" data-testid="weekly-grid"></div>
+                            <div class="weekly-legend" role="img" aria-label="Heat scale from 20 to 45 degrees Celsius, neutral through amber to ember">
+                                <span class="legend-scale"></span>
+                                <span class="mono-label">20°</span>
+                                <span class="mono-label">32°</span>
+                                <span class="mono-label">45°</span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </section>
 
-            <section id="hotspots" class="hotspots hidden">
-                <h3>&#9889; Active Heat Wave Hotspots</h3>
-                <div id="hotspot-list" class="hotspot-list"></div>
+            <section id="hotspots" class="hotspots shell hidden" data-testid="hotspots" data-reveal>
+                <div class="core hotspots-core">
+                    <h3 class="mono-label">
+                        <span class="rec-icon hot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3l0 7l6 0l-8 11l0 -7l-6 0l8 -11" /></svg></span>
+                        Active heat wave hotspots
+                    </h3>
+                    <div class="hotspot-head mono-label" aria-hidden="true">
+                        <span>Station</span><span>State</span><span>Max</span><span>Status</span>
+                    </div>
+                    <div id="hotspot-list" class="hotspot-list" data-testid="hotspot-list"></div>
+                </div>
             </section>
         </main>
 
         <footer class="footer">
-            <p>HeatWave AI &mdash; Data-driven heat wave prediction for India. Not a substitute for official IMD warnings.</p>
+            <p>HeatWave AI. Statistical forecasts for India. Not a substitute for official <a href="https://mausam.imd.gov.in" rel="noopener" target="_blank">IMD warnings</a>.</p>
         </footer>
     </div>
 
     <script src="/static/script.js"></script>
+    <script type="module">
+      import { reticle } from 'https://cdn.jsdelivr.net/npm/@reticlehq/browser@3.5.0/+esm';
+      reticle.connect({ projectId: 'heatwave-predictor-a8b7f73e', token: 'e22a6809c06d4ef2ae5e200a6d5afd6adb7c33eaed01df92', captureNetworkBodies: true });
+    </script>
 </body>
 </html>
