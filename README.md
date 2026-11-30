@@ -50,7 +50,7 @@ Open **http://localhost:127.0.0.1:5000**.
 
 ### Requirements
 
-- **Python 3.9+** — CI exercises both 3.9 and 3.11
+- **Python 3.9+** — CI exercises 3.9, 3.11 and 3.12
 - **Flask 3.1+**
 - **pytest** — for the test suite, installed via `requirements-dev.txt`
 
@@ -232,13 +232,17 @@ plus the trigger math (zone thresholds, severity bands, confidence/humidity boun
 
 ## Continuous integration
 
-CI runs the test suite on every push and pull request, against Python 3.9 and
-Python 3.11:
+CI runs the test suite on every push and pull request, against Python 3.9,
+3.11 and 3.12:
 
 | Job | What it proves |
 |---|---|
 | Tests (Python 3.9) | The suite passes on the oldest Python the project claims to support |
 | Tests (Python 3.11) | The suite passes on the version the app is developed against |
+| Tests (Python 3.12) | The suite passes on the current stable release |
+
+The 3.9 job runs on `ubuntu-24.04` because `actions/python-versions` does
+not publish a 3.9 build for the current runner image.
 
 The suite is the real gate — there is no separate lint step, because the
 project's quality bar is behavioural: the invariants above have to hold on

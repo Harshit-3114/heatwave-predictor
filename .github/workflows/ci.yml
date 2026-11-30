@@ -11,14 +11,23 @@ permissions:
 jobs:
   test:
     name: Tests (Python ${{ matrix.python-version }})
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        # The README claims Python 3.9+, so 3.9 is actually exercised
-        # here rather than assumed. 3.11 is the version the app is
-        # developed against.
-        python-version: [ "3.9", "3.11" ]
+        include:
+          # The README claims Python 3.9+, so 3.9 is actually exercised
+          # here rather than assumed. actions/python-versions does not
+          # publish a 3.9 build for the current runner image (Ubuntu
+          # 26.04), so that job runs on 24.04, where one still exists.
+          - os: ubuntu-24.04
+            python-version: "3.9"
+          # The version the app is developed against, and the current
+          # stable release.
+          - os: ubuntu-latest
+            python-version: "3.11"
+          - os: ubuntu-latest
+            python-version: "3.12"
     steps:
       - uses: actions/checkout@v7
 
